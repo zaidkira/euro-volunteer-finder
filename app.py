@@ -6,6 +6,9 @@ import json
 import mimetypes
 import os
 import re
+import threading
+import time
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -16,6 +19,39 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 HOST = os.environ.get("HOST", "0.0.0.0" if os.environ.get("RENDER") or os.environ.get("PORT") else "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8765"))
+SYNC_INTERVAL_SECONDS = int(os.environ.get("SYNC_INTERVAL_HOURS", "6")) * 3600
+_SYNC_LOCK = threading.Lock()
+
+
+def _run_sync() -> dict:
+    with _SYNC_LOCK:
+        items, summary = fetch_all_sources()
+        return upsert_opportunities(items, summary)
+
+
+def _last_sync_age_seconds() -> float:
+    stats = get_stats()
+    last = stats.get("last_sync")
+    if not last or not last.get("synced_at"):
+        return float("inf")
+    try:
+        dt = datetime.strptime(last["synced_at"], "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - dt).total_seconds()
+    except ValueError:
+        return float("inf")
+
+
+def _auto_sync_loop():
+    """Keep listings fresh automatically in the background without manual clicks."""
+    while True:
+        try:
+            if _last_sync_age_seconds() >= SYNC_INTERVAL_SECONDS:
+                print("[Auto-Sync] Fetching fresh opportunities from EU portals...")
+                res = _run_sync()
+                print(f"[Auto-Sync] Complete: {res['total_unique']} listings ({res['new_added']} new).")
+        except Exception as exc:
+            print(f"[Auto-Sync] Warning: failed ({exc}). Will retry later.")
+        time.sleep(min(1800, SYNC_INTERVAL_SECONDS))
 
 
 def _query_params_to_filters(qs: dict) -> dict:
@@ -115,8 +151,7 @@ class AppHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/api/sync":
             try:
-                items, summary = fetch_all_sources()
-                result = upsert_opportunities(items, summary)
+                result = _run_sync()
                 self._send_json({"ok": True, "sync": result, "stats": get_stats()})
             except Exception as exc:
                 self._send_json({"ok": False, "error": str(exc)}, 500)
@@ -145,18 +180,12 @@ class AppHandler(BaseHTTPRequestHandler):
 
 def main():
     init_db()
-    stats = get_stats()
-    if stats["total"] == 0:
-        print("Database is empty — running initial live sync from European portals...")
-        try:
-            items, summary = fetch_all_sources()
-            res = upsert_opportunities(items, summary)
-            print(f"Initial sync complete: {res['total_unique']} opportunities ({res['new_added']} new).")
-        except Exception as exc:
-            print(f"Warning: initial sync failed ({exc}). You can click 'Sync Live Now' in the dashboard.")
+    # Start background auto-sync thread so data stays fresh automatically
+    t = threading.Thread(target=_auto_sync_loop, daemon=True)
+    t.start()
 
     server = ThreadingHTTPServer((HOST, PORT), AppHandler)
-    print(f"\n🌍 Euro Volunteer Finder running at http://{HOST}:{PORT}\n")
+    print(f"\n🌍 Euro Volunteer Finder running at http://{HOST}:{PORT} (auto-sync every {SYNC_INTERVAL_SECONDS // 3600}h)\n")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

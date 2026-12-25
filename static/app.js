@@ -76,9 +76,9 @@ function renderStats(stats) {
   els.statSaved.textContent = stats.saved;
   els.statApplied.textContent = stats.applied;
   if (stats.last_sync) {
-    els.lastSyncBadge.textContent = `Last live sync: ${stats.last_sync.synced_at}`;
+    els.lastSyncBadge.textContent = `Auto-sync every 6h · Last: ${stats.last_sync.synced_at}`;
   } else {
-    els.lastSyncBadge.textContent = "Not synced yet";
+    els.lastSyncBadge.textContent = "Auto-sync starting…";
   }
   updateSelectOptions(els.countrySelect, stats.countries || [], "All Countries");
   updateSelectOptions(els.categorySelect, stats.categories || [], "All Categories");
