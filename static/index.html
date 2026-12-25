@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Euro Volunteer Finder — Hidden Fully Funded Opportunities</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-left">
+        <div class="badge-row">
+          <span class="pill pill-accent">EU / EEA · Age 21–22</span>
+          <span class="pill pill-green">100% Fully Funded Focus</span>
+          <span class="pill pill-muted" id="lastSyncBadge">Syncing…</span>
+        </div>
+        <h1>Hidden-Gem European Volunteering Finder</h1>
+        <p class="subtitle">
+          Live search across official European Solidarity Corps hosts, SALTO-YOUTH open calls, and grassroots Otlas projects — ranked to surface <strong>less famous, lower-competition</strong> opportunities you can actually get accepted into.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="syncBtn" type="button">
+          <span class="btn-icon">⟳</span> Sync Live Now
+        </button>
+        <button class="btn btn-secondary" id="exportBtn" type="button">
+          ↓ Export CSV
+        </button>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Live Listings</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card stat-highlight">
+        <div class="stat-label">Hidden Gems (Score 70+)</div>
+        <div class="stat-value" id="statGems">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">EU/EEA Eligible</div>
+        <div class="stat-value" id="statEligible">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Saved Favorites</div>
+        <div class="stat-value" id="statSaved">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Applied</div>
+        <div class="stat-value" id="statApplied">0</div>
+      </div>
+    </section>
+
+    <section class="source-tabs" role="tablist" aria-label="Source filter">
+      <button class="tab active" data-source="all" type="button">All Sources</button>
+      <button class="tab" data-source="esc_orgs" type="button">Direct ESC Hosts <span class="tab-hint">Lowest competition</span></button>
+      <button class="tab" data-source="salto_calendar" type="button">SALTO Open Calls <span class="tab-hint">Exact deadlines</span></button>
+      <button class="tab" data-source="salto_otlas" type="button">Otlas Grassroots <span class="tab-hint">Hidden projects</span></button>
+    </section>
+
+    <section class="filters-panel">
+      <div class="filter-group search-group">
+        <label for="searchInput">Search</label>
+        <input id="searchInput" type="search" placeholder="Country, town, topic (eco, digital, farm, art…)" />
+      </div>
+      <div class="filter-group">
+        <label for="countrySelect">Country</label>
+        <select id="countrySelect">
+          <option value="all">All Countries</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="categorySelect">Category</label>
+        <select id="categorySelect">
+          <option value="all">All Categories</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="eligibilitySelect">Eligibility</label>
+        <select id="eligibilitySelect">
+          <option value="all">All</option>
+          <option value="eligible">EU/EEA Eligible Only</option>
+          <option value="check">Check Country List</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="sortSelect">Sort By</label>
+        <select id="sortSelect">
+          <option value="hidden_gem">Highest Hidden Gem Score</option>
+          <option value="deadline">Soonest Deadline</option>
+          <option value="country">Country (A–Z)</option>
+          <option value="newest">Newest Added</option>
+        </select>
+      </div>
+      <div class="filter-group score-group">
+        <label for="minScoreRange">Min Hidden Gem Score: <strong id="minScoreLabel">0</strong></label>
+        <input id="minScoreRange" type="range" min="0" max="90" step="5" value="0" />
+      </div>
+      <div class="filter-group toggle-group">
+        <label class="checkbox-label">
+          <input id="savedOnlyCheck" type="checkbox" />
+          <span>Saved favorites only</span>
+        </label>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <span id="resultsCount">Loading opportunities…</span>
+      <span class="tip-inline">💡 Tip: Direct ESC host organisations let you email them directly before projects hit famous Instagram pages.</span>
+    </div>
+
+    <main id="cardsContainer" class="cards-grid"></main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

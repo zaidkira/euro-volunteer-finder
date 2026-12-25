@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: euro-volunteer-finder
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python3 app.py
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PYTHON_VERSION
+        value: 3.12.7
